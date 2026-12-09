@@ -1,0 +1,203 @@
+@use 'styles' as *;
+
+.collections {
+  background: #0d0d0d;
+  padding: 5rem 1.5rem;
+  color: #f0ede8;
+}
+
+.collections__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.collections__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+
+  @include tablet {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    text-align: left;
+  }
+}
+
+.collections__nav {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.collections__nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(232, 224, 213, 0.35);
+  color: #f0ede8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+
+  &:hover {
+    background: rgba(232, 224, 213, 0.14);
+    border-color: #e8e0d5;
+    transform: scale(1.06);
+  }
+}
+
+.collections__eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e8e0d5;
+  margin-bottom: 0.65rem;
+}
+
+.collections__heading {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 700;
+  color: #f0ede8;
+}
+
+.collections__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+
+  @include tablet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include desktop {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  &--slider {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .collection-card {
+      flex: 0 0 78%;
+      scroll-snap-align: start;
+
+      @include tablet {
+        flex: 0 0 calc((100% - 1.25rem) / 2.3);
+      }
+
+      @include desktop {
+        flex: 0 0 calc((100% - 3.75rem) / 4);
+      }
+    }
+  }
+}
+
+.collection-card {
+  position: relative;
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: rgba(232, 224, 213, 0.35);
+
+    .collection-card__media img {
+      transform: scale(1.06);
+    }
+
+    .vf {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+  }
+
+  &__media {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  &__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(13, 13, 13, 0.92) 0%, rgba(13, 13, 13, 0.25) 55%, transparent 100%);
+  }
+
+  &__body {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 1.25rem;
+    z-index: 2;
+  }
+
+  &__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  &__count {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #e8e0d5;
+    opacity: 0.85;
+  }
+
+  &__tagline {
+    font-size: 0.85rem;
+    color: rgba(240, 237, 232, 0.78);
+  }
+}
+
+.vf {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(232, 224, 213, 0.85);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0;
+  z-index: 2;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+
+  &--tl { top: 12px; left: 12px; border-top-width: 2px; border-left-width: 2px; transform: translate(-4px, -4px); }
+  &--tr { top: 12px; right: 12px; border-top-width: 2px; border-right-width: 2px; transform: translate(4px, -4px); }
+  &--bl { bottom: 12px; left: 12px; border-bottom-width: 2px; border-left-width: 2px; transform: translate(-4px, 4px); }
+  &--br { bottom: 12px; right: 12px; border-bottom-width: 2px; border-right-width: 2px; transform: translate(4px, 4px); }
+}

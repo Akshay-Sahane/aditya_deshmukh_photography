@@ -1,0 +1,71 @@
+<div class="carousel" aria-roledescription="carousel" aria-label="Photo carousel">
+
+    @if (loading() && total() === 0) {
+    <div class="carousel__skeleton"></div>
+    }
+
+    <!-- Progress bar -->
+    @if (total() > 1) {
+    <div class="carousel__progress">
+        @for (cycle of [animKey()]; track cycle) {
+        <div class="carousel__progress-bar" [style.animation-duration.ms]="interval()"></div>
+        }
+    </div>
+    }
+
+    <!-- Slides -->
+    <div class="carousel__track">
+        @for (slide of slides(); track slide.image; let i = $index) {
+        <div class="carousel__slide" [class.active]="i === activeIndex()" role="group" aria-roledescription="slide"
+            [attr.aria-label]="(i + 1) + ' of ' + total()" [attr.aria-hidden]="i !== activeIndex()">
+
+            <!-- Ken Burns image -->
+            <div class="carousel__skeleton" [class.hidden]="isSlideLoaded(i)"></div>
+            @if (shouldRenderSlide(i)) {
+            <img [ngSrc]="slide.image" [alt]="slide.title" class="carousel__img"
+                [class.loaded]="isSlideLoaded(i)" fill sizes="100vw" [priority]="i === 0"
+                (load)="onSlideImageLoad(i)" />
+            }
+        </div>
+        }
+    </div>
+
+    <!-- Hero Editorial Overlay & CTAs -->
+    <div class="carousel__overlay">
+        <div class="carousel__text">
+            <p class="carousel__subtitle animate">Pune &bull; Worldwide</p>
+            <h1 class="carousel__title animate">Stories Framed in Light</h1>
+            <div class="carousel__line animate"></div>
+            <div class="carousel__actions">
+                <a routerLink="/gallery" class="carousel__cta carousel__cta--primary">Explore Gallery</a>
+                <a routerLink="/contact" class="carousel__cta carousel__cta--ghost">Book a Shoot</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prev / Next -->
+    @if (total() > 1) {
+    <button class="carousel__btn carousel__btn--prev" (click)="prev()" aria-label="Previous slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+            stroke-linejoin="round" width="20" height="20">
+            <polyline points="15 18 9 12 15 6" />
+        </svg>
+    </button>
+    <button class="carousel__btn carousel__btn--next" (click)="next()" aria-label="Next slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+            stroke-linejoin="round" width="20" height="20">
+            <polyline points="9 18 15 12 9 6" />
+        </svg>
+    </button>
+
+    <!-- Dots -->
+    <div class="carousel__dots" role="tablist" aria-label="Slide navigation">
+        @for (slide of slides(); track slide.image; let i = $index) {
+        <button class="carousel__dot" [class.active]="i === activeIndex()" (click)="goTo(i)" role="tab"
+            [attr.aria-selected]="i === activeIndex()" [attr.aria-label]="'Go to slide ' + (i + 1)">
+        </button>
+        }
+    </div>
+    }
+
+</div>

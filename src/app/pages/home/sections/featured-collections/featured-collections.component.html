@@ -1,0 +1,51 @@
+<section class="collections" appScrollReveal>
+    <div class="collections__inner">
+        <header class="collections__header">
+            <div>
+                <span class="collections__eyebrow">Curated Galleries</span>
+                <h2 class="collections__heading">Explore by Genre</h2>
+            </div>
+
+            @if (isSlider()) {
+            <div class="collections__nav">
+                <button type="button" class="collections__nav-btn" (click)="slide(-1)" aria-label="Previous genres">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round" width="18" height="18">
+                        <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                </button>
+                <button type="button" class="collections__nav-btn" (click)="slide(1)" aria-label="Next genres">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round" width="18" height="18">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                </button>
+            </div>
+            }
+        </header>
+
+        <div #track class="collections__grid" [class.collections__grid--slider]="isSlider()">
+            @for (item of collections(); track item.category) {
+            <a class="collection-card" routerLink="/gallery" [queryParams]="{ category: item.category }">
+                <div class="collection-card__media">
+                    <img [src]="item.coverUrl" [alt]="item.category" loading="lazy" />
+                    <div class="collection-card__scrim"></div>
+                    <span class="vf vf--tl" aria-hidden="true"></span>
+                    <span class="vf vf--tr" aria-hidden="true"></span>
+                    <span class="vf vf--bl" aria-hidden="true"></span>
+                    <span class="vf vf--br" aria-hidden="true"></span>
+                </div>
+                <div class="collection-card__body">
+                    <div class="collection-card__top">
+                        <h3 class="collection-card__title">{{ item.category }}</h3>
+                        @if (item.count !== null) {
+                        <span class="collection-card__count">{{ item.count }} {{ item.unit }}</span>
+                        }
+                    </div>
+                    <p class="collection-card__tagline">{{ item.tagline }}</p>
+                </div>
+            </a>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,145 @@
+<main class="contact-page">
+    <div class="contact-inner">
+
+        <!-- Left column: Brand + Info -->
+        <div class="contact-info">
+            <div class="contact-image">
+                <img src="assets/logo.svg" alt="Aditya Deshmukh Photography" class="contact-logo" />
+            </div>
+
+            <h1 class="contact-info__title">Get in Touch</h1>
+            <p class="contact-info__text">
+                Whether you're looking to book a session, commission a print, or just say hello — I'd love to hear from
+                you.
+            </p>
+
+            <ul class="contact-list">
+                @for (item of contactItems; track item.label) {
+                <li class="contact-list__item">
+                    <span class="contact-list__icon">
+                        @if (item.icon === 'phone') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                            <path
+                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.62 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                        } @else if (item.icon === 'email') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                            <rect x="2" y="4" width="20" height="16" rx="2" />
+                            <path d="m2 7 10 7 10-7" />
+                        </svg>
+                        } @else {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                            <circle cx="12" cy="10" r="3" />
+                        </svg>
+                        }
+                    </span>
+                    <span class="contact-list__body">
+                        <span class="contact-list__label">{{ item.label }}</span>
+                        @if (item.href) {
+                        <a [href]="item.href" class="contact-list__value">{{ item.value }}</a>
+                        } @else {
+                        <span class="contact-list__value">{{ item.value }}</span>
+                        }
+                    </span>
+                </li>
+                }
+            </ul>
+
+            <div class="social-links">
+                @for (s of socialLinks; track s.name) {
+                <a [href]="s.href" target="_blank" rel="noopener noreferrer" class="social-link"
+                    [attr.aria-label]="s.name">
+                    @if (s.icon === 'instagram') {
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0 3.675a6.162 6.162 0 1 0 0 12.325 6.162 6.162 0 0 0 0-12.325zm0 10.162a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-10.405a1.44 1.44 0 1 1-2.881 0 1.44 1.44 0 0 1 2.881 0z" />
+                    </svg>
+                    } @else {
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-2.79-1.396-4.62-2.488-6.48-5.65-.488-.84.487-.78 1.396-2.594.149-.297.074-.55-.037-.743-.112-.223-1.005-2.42-1.377-3.31-.363-.869-.732-.75-1.005-.765-.26-.014-.558-.014-.855-.014-.298 0-.781.112-1.19.558-.41.446-1.563 1.526-1.563 3.719 0 2.193 1.6 4.311 1.823 4.608.223.298 3.145 4.8 7.617 6.731 2.835 1.224 3.944 1.327 5.36 1.117 1.69-.251 3.204-1.438 3.65-2.83.446-1.391.446-2.584.312-2.83-.133-.245-.483-.372-.837-.55M12.03 21.785a9.87 9.87 0 0 1-5.031-1.378l-3.741.982.998-3.648a9.86 9.86 0 0 1-1.51-5.26C2.747 7.03 7.182 2.598 12.634 2.598a9.81 9.81 0 0 1 6.988 2.898 9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884" />
+                    </svg>
+                    }
+                    {{ s.name }}
+                </a>
+                }
+            </div>
+        </div>
+
+        <!-- Right column: Booking & Inquiry Form -->
+        <section class="booking-card" aria-label="Book a shoot inquiry form">
+            <h2 class="booking-card__title">Book a Session</h2>
+            <p class="booking-card__sub">Share a few details and send your inquiry directly on WhatsApp.</p>
+
+            <form (submit)="onSubmit($event)" class="booking-form" novalidate>
+                <div class="form-row">
+                    <div class="field">
+                        <label for="c-name">Your Name *</label>
+                        <input id="c-name" type="text" name="name" [value]="name()"
+                            (input)="onFieldInput('name', $event)" (blur)="markTouched('name')"
+                            placeholder="e.g. Riya Patel" />
+                        @if (touched().name && nameInvalid()) {
+                        <span class="field-err">Please enter your name.</span>
+                        }
+                    </div>
+
+                    <div class="field">
+                        <label for="c-email">Email *</label>
+                        <input id="c-email" type="email" name="email" [value]="email()"
+                            (input)="onFieldInput('email', $event)" (blur)="markTouched('email')"
+                            placeholder="you@example.com" />
+                        @if (touched().email && emailInvalid()) {
+                        <span class="field-err">Please enter a valid email.</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="c-type">Shoot Type</label>
+                        <select id="c-type" name="shootType" [value]="shootType()"
+                            (change)="onFieldInput('shootType', $event)">
+                            @for (t of shootTypes; track t) {
+                            <option [value]="t">{{ t }}</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="c-date">Preferred Date</label>
+                        <input id="c-date" type="date" name="shootDate" [value]="shootDate()"
+                            (input)="onFieldInput('shootDate', $event)" />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="c-city">City / Venue</label>
+                    <input id="c-city" type="text" name="city" [value]="city()"
+                        (input)="onFieldInput('city', $event)" placeholder="e.g. Pune, Mumbai, Goa" />
+                </div>
+
+                <div class="field">
+                    <label for="c-msg">Tell Me About Your Shoot *</label>
+                    <textarea id="c-msg" name="message" rows="4" [value]="message()"
+                        (input)="onFieldInput('message', $event)" (blur)="markTouched('message')"
+                        placeholder="Event details, mood, or deliverables you have in mind..."></textarea>
+                    @if (touched().message && messageInvalid()) {
+                    <span class="field-err">Please include a brief note (at least 10 characters).</span>
+                    }
+                </div>
+
+                <div class="booking-actions">
+                    <button type="submit" class="btn btn--whatsapp">
+                        <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-2.79-1.396-4.62-2.488-6.48-5.65-.488-.84.487-.78 1.396-2.594.149-.297.074-.55-.037-.743-.112-.223-1.005-2.42-1.377-3.31-.363-.869-.732-.75-1.005-.765-.26-.014-.558-.014-.855-.014-.298 0-.781.112-1.19.558-.41.446-1.563 1.526-1.563 3.719 0 2.193 1.6 4.311 1.823 4.608.223.298 3.145 4.8 7.617 6.731 2.835 1.224 3.944 1.327 5.36 1.117 1.69-.251 3.204-1.438 3.65-2.83.446-1.391.446-2.584.312-2.83-.133-.245-.483-.372-.837-.55M12.03 21.785a9.87 9.87 0 0 1-5.031-1.378l-3.741.982.998-3.648a9.86 9.86 0 0 1-1.51-5.26C2.747 7.03 7.182 2.598 12.634 2.598a9.81 9.81 0 0 1 6.988 2.898 9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884" />
+                        </svg>
+                        Send via WhatsApp
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </div>
+</main>

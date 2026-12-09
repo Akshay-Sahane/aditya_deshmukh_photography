@@ -1,0 +1,121 @@
+@use 'styles' as *;
+
+.about-me {
+  min-height: 85vh;
+  padding: 7rem 1.5rem 5.5rem;
+  background: #fff;
+  display: flex;
+  align-items: center;
+}
+
+.about-me__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  align-items: center;
+
+  @include tablet {
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 3.5rem;
+  }
+}
+
+.about-me__media {
+  display: flex;
+  justify-content: center;
+}
+
+.about-me__frame {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ede8e2;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.12);
+
+  img {
+    object-fit: cover;
+    object-position: center top;
+  }
+}
+
+.vf {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(255, 255, 255, 0.85);
+  border-style: solid;
+  border-width: 0;
+  z-index: 2;
+
+  &--tl { top: 14px; left: 14px; border-top-width: 2px; border-left-width: 2px; }
+  &--tr { top: 14px; right: 14px; border-top-width: 2px; border-right-width: 2px; }
+  &--bl { bottom: 14px; left: 14px; border-bottom-width: 2px; border-left-width: 2px; }
+  &--br { bottom: 14px; right: 14px; border-bottom-width: 2px; border-right-width: 2px; }
+}
+
+.about-me__text {
+  text-align: center;
+
+  @include tablet {
+    text-align: left;
+  }
+}
+
+.about-me__eyebrow {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8b7b6b;
+  margin-bottom: 0.75rem;
+}
+
+.about-me__heading {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 1.25rem;
+  letter-spacing: 0.01em;
+}
+
+.about-me__body {
+  font-size: 1.02rem;
+  line-height: 1.85;
+  color: #555;
+  margin: 0 0 1rem;
+
+  &:last-of-type { margin-bottom: 0; }
+}
+
+.about-me__stats {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e7e1d8;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.stat-item {
+  &__value {
+    display: block;
+    font-family: 'Josefin Sans', system-ui, sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+
+  &__label {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7a736a;
+  }
+}

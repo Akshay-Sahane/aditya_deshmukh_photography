@@ -1,0 +1,319 @@
+@use 'styles' as *;
+
+// ── Keyframes ─────────────────────────────────────────────────────────────────
+@keyframes kenBurns {
+  0%   { transform: scale(1)    translate(0, 0); }
+  50%  { transform: scale(1.08) translate(-1%, -0.5%); }
+  100% { transform: scale(1.12) translate(1%, 0.5%); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes expandLine {
+  from { width: 0; opacity: 0; }
+  to   { width: 60px; opacity: 1; }
+}
+
+// ── Shell ─────────────────────────────────────────────────────────────────────
+.carousel {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+}
+
+// ── Progress bar ──────────────────────────────────────────────────────────────
+.carousel__progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  z-index: 20;
+}
+
+.carousel__progress-bar {
+  height: 100%;
+  width: 0;
+  background: #ffffff;
+  animation: carouselProgress linear forwards;
+}
+
+@keyframes carouselProgress {
+  to { width: 100%; }
+}
+
+// ── Track & Slides ────────────────────────────────────────────────────────────
+.carousel__track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.carousel__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+
+  &.active {
+    opacity: 1;
+    pointer-events: auto;
+
+    // Ken Burns on the active image
+    .carousel__img {
+      animation: kenBurns 8s ease-in-out forwards;
+    }
+
+    // Text animations — staggered
+    .carousel__subtitle.animate {
+      animation: fadeIn 0.6s ease 0.3s both;
+    }
+
+    .carousel__title.animate {
+      animation: slideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+    }
+
+    .carousel__line.animate {
+      animation: expandLine 0.5s ease 0.75s both;
+    }
+  }
+}
+
+// ── Image ─────────────────────────────────────────────────────────────────────
+.carousel__skeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    #1a1a1a 30%,
+    #2a2a2a 50%,
+    #1a1a1a 70%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+  z-index: 1;
+  transition: opacity 0.4s ease;
+
+  &.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@keyframes skeletonShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.carousel__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transform-origin: center center;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  position: relative;
+  z-index: 2;
+
+  &.loaded {
+    opacity: 1;
+  }
+}
+
+// ── Overlay + Text ────────────────────────────────────────────────────────────
+.carousel__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.22) 45%,
+    transparent 100%
+  );
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 3rem 1.5rem 4.75rem;
+
+  @include tablet { padding: 4rem 3rem 5rem; }
+  @include desktop { padding: 5rem 5rem 5.25rem; }
+}
+
+.carousel__text {
+  color: #fff;
+  text-align: center;
+  max-width: 640px;
+}
+
+.carousel__subtitle {
+  font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+  margin: 0 0 0.55rem;
+  opacity: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+  color: #e8e0d5;
+
+  &.animate {
+    animation: fadeIn 0.6s ease 0.2s both;
+  }
+}
+
+.carousel__title {
+  font-size: clamp(1.75rem, 4.5vw, 3.35rem);
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  opacity: 0;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+
+  &.animate {
+    animation: slideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+  }
+}
+
+.carousel__line {
+  width: 0;
+  height: 2px;
+  background: #e8e0d5;
+  margin: 0.9rem auto 1.25rem;
+  opacity: 0;
+
+  &.animate {
+    animation: expandLine 0.5s ease 0.6s both;
+  }
+}
+
+.carousel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  pointer-events: auto;
+  animation: fadeIn 0.6s ease 0.75s both;
+}
+
+.carousel__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.68rem 1.5rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background 0.22s, color 0.22s, border-color 0.22s, transform 0.22s;
+
+  &--primary {
+    background: #e8e0d5;
+    color: #0d0d0d;
+
+    &:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+    }
+  }
+
+  &--ghost {
+    background: rgba(13, 13, 13, 0.45);
+    border: 1.5px solid rgba(232, 224, 213, 0.65);
+    color: #f0ede8;
+    backdrop-filter: blur(6px);
+
+    &:hover {
+      background: rgba(232, 224, 213, 0.18);
+      border-color: #ffffff;
+      transform: translateY(-2px);
+    }
+  }
+}
+
+// ── Prev / Next buttons ───────────────────────────────────────────────────────
+.carousel__btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  width: 3rem;
+  height: 3rem;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.25s, border-color 0.25s, transform 0.25s;
+  z-index: 10;
+  backdrop-filter: blur(4px);
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(232, 224, 213, 0.3);
+    border-color: #e8e0d5;
+    transform: translateY(-50%) scale(1.1);
+    outline: none;
+  }
+
+  &--prev { left: 1rem; }
+  &--next { right: 1rem; }
+
+  @include tablet {
+    width: 3.5rem;
+    height: 3.5rem;
+    &--prev { left: 1.5rem; }
+    &--next { right: 1.5rem; }
+  }
+}
+
+// ── Dots ──────────────────────────────────────────────────────────────────────
+.carousel__dots {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  z-index: 10;
+}
+
+.carousel__dot {
+  height: 8px;
+  width: 8px;
+  border-radius: 4px;
+  border: none;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.35s ease, background 0.25s ease;
+
+  &.active {
+    width: 28px;
+    background: #e8e0d5;
+  }
+
+  &:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.7);
+  }
+}
