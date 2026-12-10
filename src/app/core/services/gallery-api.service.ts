@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, map, of, switchMap, catchError } from 'rxjs';
 
 const API_URL = 'https://iqwjs2qhag.execute-api.ap-south-1.amazonaws.com/dev';
 
@@ -49,9 +49,21 @@ export class GalleryApiService {
             .pipe(map(res => res.body));
     }
 
-    getHomePageImages(): Observable<GalleryImage[]> {
+    getHomePageImages(isMobile = false): Observable<GalleryImage[]> {
+        if (!isMobile) {
+            return this.fetchHomeByEventType('HomePage');
+        }
+        return this.fetchHomeByEventType('HomePageMobile').pipe(
+            catchError(() => of([] as GalleryImage[])),
+            switchMap(mobileImages =>
+                mobileImages.length > 0 ? of(mobileImages) : this.fetchHomeByEventType('HomePage')
+            )
+        );
+    }
+
+    private fetchHomeByEventType(eventType: 'HomePage' | 'HomePageMobile'): Observable<GalleryImage[]> {
         return this.http
-            .post<{ body: GalleryPageResult }>(API_URL, { eventType: 'HomePage' })
+            .post<{ body: GalleryPageResult }>(API_URL, { eventType })
             .pipe(map(res => res.body?.images ?? []));
     }
 }

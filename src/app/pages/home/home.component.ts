@@ -1,7 +1,7 @@
-import { Component, OnInit, DestroyRef, inject, signal, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title, Meta } from '@angular/platform-browser';
+import { Subscription } from 'rxjs';
 import { CarouselComponent, CarouselSlide } from '../../shared/carousel/carousel.component';
 import { AboutMeComponent } from './sections/about-me/about-me.component';
 import { FeaturedCollectionsComponent } from './sections/featured-collections/featured-collections.component';
@@ -24,15 +24,18 @@ import { GalleryApiService } from '../../core/services/gallery-api.service';
     templateUrl: './home.component.html',
     styleUrl: './home.component.scss',
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit, OnDestroy {
     private readonly galleryApi = inject(GalleryApiService);
     private readonly platformId = inject(PLATFORM_ID);
-    private readonly destroyRef = inject(DestroyRef);
     private readonly title = inject(Title);
     private readonly meta = inject(Meta);
 
     slides = signal<CarouselSlide[]>([]);
     isLoadingSlides = signal(true);
+
+    private activeRequest: Subscription | null = null;
+    private mobileQuery: MediaQueryList | null = null;
+    private readonly onMediaChange = (e: MediaQueryListEvent) => this.loadSlides(e.matches);
 
     constructor() {
         this.title.setTitle('Aditya Deshmukh Photography | Portfolio');
@@ -51,23 +54,35 @@ export class HomeComponent implements OnInit {
     ngOnInit(): void {
         if (!isPlatformBrowser(this.platformId)) return;
 
-        this.galleryApi.getHomePageImages()
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe({
-                next: images => {
-                    this.slides.set(
-                        images.map(img => ({
-                            image: img.url,
-                            title: img.fileName,
-                            subtitle: img.eventType,
-                        }))
-                    );
-                    this.isLoadingSlides.set(false);
-                },
-                error: err => {
-                    console.error('[Home] Failed to load HomePage slider images:', err);
-                    this.isLoadingSlides.set(false);
-                },
-            });
+        this.mobileQuery = window.matchMedia('(max-width: 767px)');
+        this.mobileQuery.addEventListener('change', this.onMediaChange);
+        this.loadSlides(this.mobileQuery.matches);
+    }
+
+    ngOnDestroy(): void {
+        this.activeRequest?.unsubscribe();
+        this.mobileQuery?.removeEventListener('change', this.onMediaChange);
+    }
+
+    private loadSlides(isMobile: boolean): void {
+        this.activeRequest?.unsubscribe();
+        this.isLoadingSlides.set(true);
+
+        this.activeRequest = this.galleryApi.getHomePageImages(isMobile).subscribe({
+            next: images => {
+                this.slides.set(
+                    images.map(img => ({
+                        image: img.url,
+                        title: img.fileName,
+                        subtitle: img.eventType,
+                    }))
+                );
+                this.isLoadingSlides.set(false);
+            },
+            error: err => {
+                console.error('[Home] Failed to load HomePage slider images:', err);
+                this.isLoadingSlides.set(false);
+            },
+        });
     }
 }

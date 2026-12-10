@@ -33,6 +33,8 @@ export class CarouselComponent implements OnDestroy {
     private readonly platformId = inject(PLATFORM_ID);
     private timer: ReturnType<typeof setInterval> | null = null;
     private animTimer: ReturnType<typeof setTimeout> | null = null;
+    private touchStartX: number | null = null;
+    private touchStartY: number | null = null;
 
     activeIndex = signal(0);
     isAnimating = signal(false);
@@ -102,6 +104,29 @@ export class CarouselComponent implements OnDestroy {
 
     prev(): void { this.goTo(this.activeIndex() - 1); }
     next(): void { this.goTo(this.activeIndex() + 1); }
+
+    onTouchStart(event: TouchEvent): void {
+        const touch = event.touches[0];
+        if (!touch) return;
+        this.touchStartX = touch.clientX;
+        this.touchStartY = touch.clientY;
+    }
+
+    onTouchEnd(event: TouchEvent): void {
+        if (this.touchStartX === null || this.touchStartY === null) return;
+        const touch = event.changedTouches[0];
+        if (!touch) return;
+
+        const dx = touch.clientX - this.touchStartX;
+        const dy = touch.clientY - this.touchStartY;
+        this.touchStartX = null;
+        this.touchStartY = null;
+
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) this.next();
+            else this.prev();
+        }
+    }
 
     private startTimer(): void {
         this.timer = setInterval(() => this.next(), this.interval());

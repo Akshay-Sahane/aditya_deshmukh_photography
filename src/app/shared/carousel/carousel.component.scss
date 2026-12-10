@@ -22,11 +22,17 @@
   to   { width: 60px; opacity: 1; }
 }
 
+@keyframes kenBurnsMobile {
+  0%   { transform: scale(1); }
+  100% { transform: scale(1.04); }
+}
+
 // ── Shell ─────────────────────────────────────────────────────────────────────
 .carousel {
   position: relative;
   width: 100%;
   height: 100vh;
+  height: 100svh;
   overflow: hidden;
   background: #000;
 }
@@ -71,9 +77,13 @@
     opacity: 1;
     pointer-events: auto;
 
-    // Ken Burns on the active image
+    // Ken Burns on the active image (gentler on mobile so framing stays open)
     .carousel__img {
-      animation: kenBurns 8s ease-in-out forwards;
+      animation: kenBurnsMobile 8s ease-in-out forwards;
+
+      @include tablet {
+        animation: kenBurns 8s ease-in-out forwards;
+      }
     }
 
     // Text animations — staggered
@@ -249,15 +259,15 @@
 // ── Prev / Next buttons ───────────────────────────────────────────────────────
 .carousel__btn {
   position: absolute;
-  top: 50%;
+  top: 42%;
   transform: translateY(-50%);
   background: rgba(255, 255, 255, 0.1);
   border: 1.5px solid rgba(255, 255, 255, 0.4);
   color: #fff;
-  width: 3rem;
-  height: 3rem;
-  min-width: 44px;
-  min-height: 44px;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 50%;
   cursor: pointer;
   display: flex;
@@ -275,10 +285,11 @@
     outline: none;
   }
 
-  &--prev { left: 1rem; }
-  &--next { right: 1rem; }
+  &--prev { left: 0.75rem; }
+  &--next { right: 0.75rem; }
 
   @include tablet {
+    top: 50%;
     width: 3.5rem;
     height: 3.5rem;
     &--prev { left: 1.5rem; }

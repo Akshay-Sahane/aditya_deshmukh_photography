@@ -1,4 +1,5 @@
-<div class="carousel" aria-roledescription="carousel" aria-label="Photo carousel">
+<div class="carousel" aria-roledescription="carousel" aria-label="Photo carousel"
+    (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
 
     @if (loading() && total() === 0) {
     <div class="carousel__skeleton"></div>
