@@ -1,0 +1,233 @@
+@use 'styles' as *;
+
+.gallery-page {
+  padding: 0.5rem 1rem 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  @include tablet {
+    padding: 0.5rem 2rem 1.5rem;
+  }
+}
+
+// ── Filters & Count ───────────────────────────────────────────────────────────
+.filter-area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.gallery-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b645c;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: #f3efe8;
+  white-space: nowrap;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.4rem;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.filter-btn {
+  padding: 0.35rem 1rem;
+  min-height: 32px;
+  border: 1.5px solid #c8b8a2;
+  border-radius: 999px;
+  background: transparent;
+  color: #1a1a1a;
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+
+  &:hover { background: #e8e0d5; }
+
+  &.active {
+    background: #1a1a1a;
+    border-color: #1a1a1a;
+    color: #fff;
+  }
+}
+
+// ── Photo grid (Justified Rows) ───────────────────────────────────────────────
+.photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  --row-height: 150px;
+
+  @include tablet {
+    --row-height: 210px;
+    gap: 0.75rem;
+  }
+
+  @include desktop {
+    --row-height: 255px;
+  }
+
+  // Prevents the final incomplete row from stretching across the full width
+  &::after {
+    content: '';
+    flex-grow: 999999;
+    min-width: 0;
+  }
+}
+
+// ── Photo item ────────────────────────────────────────────────────────────────
+.photo-item {
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #ede8e2;
+  display: block;
+  flex-grow: var(--ratio, 1.3333);
+  flex-basis: calc(var(--row-height) * var(--ratio, 1.3333));
+  height: var(--row-height);
+  max-width: 100%;
+  position: relative;
+
+  // Skeleton shimmer
+  .photo-skeleton {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #e8e0d5 25%, #f5f0eb 50%, #e8e0d5 75%);
+    background-size: 800px 100%;
+    animation: shimmer 1.4s infinite linear;
+    border-radius: 6px;
+    transition: opacity 0.3s ease;
+    z-index: 0;
+  }
+
+  img,
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    position: relative;
+    z-index: 1;
+    // Show immediately — skeleton shows through until image paints
+    opacity: 1;
+    transition: transform 0.3s ease;
+  }
+
+  .video-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(13, 13, 13, 0.7);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    pointer-events: none;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  &:hover .video-badge {
+    transform: translate(-50%, -50%) scale(1.1);
+    background: rgba(13, 13, 13, 0.88);
+  }
+
+  &:hover img,
+  &:hover video { transform: scale(1.04); }
+
+  &:hover .vf {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  .vf {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgba(255, 255, 255, 0.9);
+    border-style: solid;
+    border-width: 0;
+    opacity: 0;
+    z-index: 2;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+
+    &--tl { top: 10px; left: 10px; border-top-width: 2px; border-left-width: 2px; transform: translate(-4px, -4px); }
+    &--tr { top: 10px; right: 10px; border-top-width: 2px; border-right-width: 2px; transform: translate(4px, -4px); }
+    &--bl { bottom: 10px; left: 10px; border-bottom-width: 2px; border-left-width: 2px; transform: translate(-4px, 4px); }
+    &--br { bottom: 10px; right: 10px; border-bottom-width: 2px; border-right-width: 2px; transform: translate(4px, 4px); }
+  }
+
+  // Skeleton hides itself once image is visible (via (load) event as bonus)
+  &.loaded .photo-skeleton {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &.load-error {
+    cursor: default;
+
+    img,
+    video { display: none; }
+
+    .photo-skeleton {
+      animation: none;
+      background: #e3ddd5;
+    }
+  }
+
+  // Pure skeleton placeholder (no img inside)
+  &.skeleton-only {
+    cursor: default;
+    pointer-events: none;
+  }
+}
+
+// ── Sentinel ──────────────────────────────────────────────────────────────────
+.sentinel {
+  height: 1px;
+  width: 100%;
+}
+
+// ── Empty state ───────────────────────────────────────────────────────────────
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 4rem 1rem;
+  color: #aaa;
+  text-align: center;
+
+  svg { opacity: 0.4; }
+  p { font-size: 0.95rem; font-weight: 500; margin: 0; }
+}
+
+// ── Shimmer keyframe ──────────────────────────────────────────────────────────
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}

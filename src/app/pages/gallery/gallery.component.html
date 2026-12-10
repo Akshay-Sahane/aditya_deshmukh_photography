@@ -1,0 +1,88 @@
+<main class="gallery-page">
+
+    <!-- Compact Filter Bar + Photo Count -->
+    <div class="filter-area">
+        <div class="filter-bar" role="group" aria-label="Gallery categories">
+            @for (cat of categories; track cat) {
+            <button class="filter-btn" [class.active]="activeCategory() === cat"
+                [attr.aria-pressed]="activeCategory() === cat" (click)="setCategory(cat)">
+                {{ cat }}
+            </button>
+            }
+        </div>
+        @if (totalItems() !== null) {
+        <span class="gallery-count">{{ totalItems() }} {{ activeCategory() === 'Videos' ? 'videos' : 'photos' }}</span>
+        }
+    </div>
+
+    <!-- Initial skeleton — 4 visible placeholders -->
+    @if (isInitialLoad()) {
+    <div class="photo-grid">
+        @for (n of skeletonItems; track n) {
+        <div class="photo-item skeleton-only">
+            <div class="photo-skeleton"></div>
+        </div>
+        }
+    </div>
+    } @else {
+
+    <!-- Photo grid — Netlify serves responsive thumbnails; lightbox keeps the original URL -->
+    <div class="photo-grid">
+        @for (img of images(); track img.key; let i = $index) {
+        <button class="photo-item" (click)="openLightbox(i, $event)"
+            [attr.aria-label]="isVideo(img) ? 'Play video' : 'View photo'">
+            <div class="photo-skeleton"></div>
+            @if (isVideo(img)) {
+            @if (img.thumbnailUrl || img.youtubeId) {
+            <img [src]="img.thumbnailUrl ?? ('https://i.ytimg.com/vi/' + img.youtubeId + '/hqdefault.jpg')"
+                [alt]="img.fileName" (load)="onImgLoad($event)" (error)="onImgError($event)" />
+            } @else {
+            <video [src]="img.url + '#t=0.1'" preload="metadata" muted playsinline
+                (loadedmetadata)="onVideoMetadata($event)" (error)="onVideoError($event)"></video>
+            }
+            <span class="video-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+                    <polygon points="7 4 20 12 7 20 7 4" />
+                </svg>
+            </span>
+            } @else {
+            <img [ngSrc]="img.thumbnailUrl ?? img.url" [alt]="img.fileName" fill
+                sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw"
+                [priority]="i === 0" (load)="onImgLoad($event)" (error)="onImgError($event)" />
+            }
+            <span class="vf vf--tl" aria-hidden="true"></span>
+            <span class="vf vf--tr" aria-hidden="true"></span>
+            <span class="vf vf--bl" aria-hidden="true"></span>
+            <span class="vf vf--br" aria-hidden="true"></span>
+        </button>
+        }
+
+        <!-- Inline skeletons for in-progress next page -->
+        @if (isLoading()) {
+        @for (n of skeletonItems; track n) {
+        <div class="photo-item skeleton-only">
+            <div class="photo-skeleton"></div>
+        </div>
+        }
+        }
+    </div>
+
+    @if (!isLoading() && images().length === 0) {
+    <div class="empty-state">
+        <p>No {{ activeCategory() === 'Videos' ? 'videos' : 'photos' }} in {{ activeCategory() }} yet.</p>
+    </div>
+    }
+
+    <!-- Sentinel for infinite scroll -->
+    <div #sentinel class="sentinel"></div>
+
+    }
+
+    <!-- Lightbox -->
+    @if (lightboxIndex() !== null) {
+    <app-lightbox [photos]="lightboxPhotos()" [activeIndex]="lightboxIndex()!"
+        [hasMore]="hasMore()" [loadingMore]="isLoading()"
+        (loadMore)="loadNextPage()" (close)="closeLightbox()" />
+    }
+
+</main>

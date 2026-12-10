@@ -1,0 +1,45 @@
+<section class="about-me" id="about" appScrollReveal>
+    <div class="about-me__inner">
+
+        <div class="about-me__media">
+            <div class="about-me__frame">
+                <img [ngSrc]="portraitImage" alt="Aditya Deshmukh — Photographer portrait" fill
+                    sizes="(max-width: 767px) 90vw, 35vw" />
+                <span class="vf vf--tl" aria-hidden="true"></span>
+                <span class="vf vf--tr" aria-hidden="true"></span>
+                <span class="vf vf--bl" aria-hidden="true"></span>
+                <span class="vf vf--br" aria-hidden="true"></span>
+            </div>
+        </div>
+
+        <div class="about-me__text">
+            <span class="about-me__eyebrow">About Me</span>
+            <h2 class="about-me__heading">Hi, I'm Aditya</h2>
+            <p class="about-me__body">
+                A professional photographer who loves capturing real moments and genuine emotions.
+                I work across weddings, fashion, and travel photography, helping people and brands
+                tell their stories through clean, natural, and high-quality imagery.
+            </p>
+            <p class="about-me__body">
+                I believe great photos come from trust, comfort, and a shared creative vision.
+                Every shoot is a collaboration — I take the time to understand your story so the
+                final images feel authentic, timeless, and truly yours.
+            </p>
+            <p class="about-me__body">
+                Based in Pune, Maharashtra, I'm available for projects across India and internationally.
+                Whether it's an intimate wedding, a bold fashion editorial, a corporate campaign, or a
+                cinematic short film — I bring the same passion and attention to detail to every frame.
+            </p>
+
+            <div class="about-me__stats">
+                @for (stat of stats; track stat.label) {
+                <div class="stat-item">
+                    <span class="stat-item__value">{{ stat.value }}</span>
+                    <span class="stat-item__label">{{ stat.label }}</span>
+                </div>
+                }
+            </div>
+        </div>
+
+    </div>
+</section>

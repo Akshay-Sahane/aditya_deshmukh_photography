@@ -1,0 +1,192 @@
+@use 'styles' as *;
+
+$footer-bg: #0d0d0d;
+$footer-border: rgba(255, 255, 255, 0.08);
+$text-color: #f0ede8;
+$text-muted: rgba(240, 237, 232, 0.5);
+$accent: #e8e0d5;
+$transition: 0.25s ease;
+
+:host { display: block; }
+
+// ── Shell ─────────────────────────────────────────────────────────────────────
+.site-footer {
+  background: $footer-bg;
+  color: $text-color;
+  border-top: 1px solid $footer-border;
+}
+
+// ── Main section ──────────────────────────────────────────────────────────────
+.footer-main {
+  padding: 3.5rem 1.25rem 2.5rem;
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  @include tablet {
+    grid-template-columns: 1.6fr 1fr 1.4fr;
+    gap: 3rem;
+    align-items: flex-start;
+  }
+}
+
+// ── Column heading ────────────────────────────────────────────────────────────
+.footer-col__heading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $accent;
+  margin: 0 0 1.25rem;
+}
+
+// ── Col 1: Brand ──────────────────────────────────────────────────────────────
+.footer-logo {
+  display: inline-block;
+  margin-bottom: 0.85rem;
+  transition: opacity $transition;
+
+  &:hover { opacity: 0.8; }
+
+  &__img {
+    height: 48px;
+    width: auto;
+    display: block;
+    filter: invert(1);
+  }
+}
+
+.footer-tagline {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: $text-muted;
+  max-width: 260px;
+  margin: 0 0 1.5rem;
+}
+
+// ── Social icons ──────────────────────────────────────────────────────────────
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: $text-muted;
+    transition: color $transition, border-color $transition, background $transition;
+
+    &:hover {
+      color: $accent;
+      border-color: $accent;
+      background: rgba(232, 224, 213, 0.1);
+    }
+  }
+}
+
+// ── Col 2: Nav ────────────────────────────────────────────────────────────────
+.footer-col--nav nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+
+  a {
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: $text-muted;
+    transition: color $transition, padding-left $transition;
+    position: relative;
+
+    &:hover {
+      color: $text-color;
+      padding-left: 0.5rem;
+    }
+  }
+}
+
+// ── Col 3: Contact ────────────────────────────────────────────────────────────
+.contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+}
+
+.contact-list__icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(232, 224, 213, 0.12);
+  border: 1px solid rgba(232, 224, 213, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $accent;
+  margin-top: 0.1rem;
+}
+
+.contact-list__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.contact-list__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $accent;
+}
+
+.contact-list__value {
+  font-size: 0.88rem;
+  color: $text-muted;
+  transition: color $transition;
+
+  a#{&}, &:is(a) {
+    &:hover { color: $text-color; }
+  }
+}
+
+a.contact-list__value:hover {
+  color: $text-color;
+}
+
+// ── Bottom bar ────────────────────────────────────────────────────────────────
+.footer-bottom {
+  border-top: 1px solid $footer-border;
+  padding: 1.1rem 1.25rem;
+}
+
+.footer-bottom__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+
+  p {
+    font-size: 0.78rem;
+    color: $text-muted;
+    margin: 0;
+  }
+}

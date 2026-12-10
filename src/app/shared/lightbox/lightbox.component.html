@@ -1,0 +1,113 @@
+<div class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Photo lightbox"
+    (click)="onBackdropClick($event)">
+    <div class="lightbox-content">
+        <div class="lightbox-topbar">
+            <span class="lightbox-counter">{{ currentIndex() + 1 }} / {{ photos().length }}</span>
+            <div class="lightbox-controls">
+                @if (!isCurrentVideo()) {
+                <button class="ctrl-btn ctrl-btn--pill" type="button" (click)="toggleSlideshow()"
+                    [class.active]="isPlaying()" [disabled]="!canGoNext() && !isPlaying()"
+                    [attr.aria-label]="isPlaying() ? 'Pause slideshow' : 'Play slideshow'">
+                    {{ isPlaying() ? 'Pause' : 'Play' }}
+                </button>
+                }
+                <button class="ctrl-btn ctrl-btn--pill" type="button" (click)="toggleInfo()" [class.active]="showInfo()"
+                    aria-label="Toggle media details">Info</button>
+                @if (!isCurrentVideo()) {
+                <button class="ctrl-btn" type="button" (click)="zoomOut()" [disabled]="zoom() <= minZoom"
+                    aria-label="Zoom out">&minus;</button>
+                <button class="ctrl-btn ctrl-btn--level" type="button" (click)="resetZoom()" [disabled]="zoom() === 1"
+                    aria-label="Reset zoom">{{ zoomPercent() }}%</button>
+                <button class="ctrl-btn" type="button" (click)="zoomIn()" [disabled]="zoom() >= maxZoom"
+                    aria-label="Zoom in">+</button>
+                }
+                <button #closeBtn class="close-btn" type="button" (click)="close.emit()" aria-label="Close lightbox">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" width="18" height="18">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="lightbox-stage-row">
+            <button class="nav-btn prev-btn" type="button" (click)="prev()" [disabled]="!hasPrev()"
+                aria-label="Previous photo">&lsaquo;</button>
+
+            @if (currentPhoto(); as photo) {
+            <div #photoStage class="photo-wrapper" [class.zoomed]="zoom() > 1" [class.dragging]="isInteracting()"
+                [class.is-video]="photo.isVideo"
+                (wheel)="onWheel($event)" (dblclick)="onDoubleClick($event)" (pointerdown)="onPointerDown($event)"
+                (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)"
+                (pointercancel)="onPointerUp($event)">
+                @if (photo.youtubeId && youtubeEmbedUrl(); as embedUrl) {
+                @for (vid of [photo.youtubeId]; track vid) {
+                <iframe class="lightbox-iframe" [src]="embedUrl" [title]="photo.title"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen (pointerdown)="$event.stopPropagation()"></iframe>
+                }
+                } @else if (photo.isVideo) {
+                <video class="lightbox-video" [src]="photo.filename" controls autoplay playsinline
+                    (pointerdown)="$event.stopPropagation()"></video>
+                } @else {
+                <div class="zoom-stage" [class.interacting]="isInteracting()" [style.transform]="imageTransform()">
+                    <img [ngSrc]="photo.filename" [alt]="photo.title" fill sizes="80vw" priority draggable="false" />
+                </div>
+                }
+
+                @if (showInfo()) {
+                <aside class="info-drawer" (pointerdown)="$event.stopPropagation()">
+                    <span class="info-drawer__cat">{{ photo.category }}</span>
+                    <h3 class="info-drawer__title">{{ photo.title }}</h3>
+                    @if (photo.description) {
+                    <p class="info-drawer__desc">{{ photo.description }}</p>
+                    }
+                    <a [href]="whatsappInquiryUrl()" target="_blank" rel="noopener noreferrer"
+                        class="info-drawer__cta">Inquire About This Style</a>
+                </aside>
+                }
+            </div>
+            }
+
+            <button class="nav-btn next-btn" type="button" (click)="next()" [disabled]="!canGoNext()"
+                aria-label="Next photo">&rsaquo;</button>
+        </div>
+
+        @if (currentPhoto(); as photo) {
+        <div class="caption">
+            <span class="caption-title">{{ photo.title }}</span>
+            <span class="caption-category">{{ photo.category }}</span>
+            @if (photo.youtubeId) {
+            <a [href]="photo.watchUrl ?? ('https://www.youtube.com/watch?v=' + photo.youtubeId)" target="_blank"
+                rel="noopener noreferrer" class="caption-inquire">
+                Watch on YouTube &rarr;
+            </a>
+            }
+            <a [href]="whatsappInquiryUrl()" target="_blank" rel="noopener noreferrer" class="caption-inquire">
+                Book Similar &rarr;
+            </a>
+        </div>
+        }
+
+        @if (photos().length > 1) {
+        <div class="thumb-strip" role="listbox" aria-label="Loaded items">
+            @for (p of photos(); track p.id; let i = $index) {
+            <button type="button" class="thumb-item" [class.active]="i === currentIndex()" (click)="selectPhoto(i)"
+                [attr.aria-selected]="i === currentIndex()" [attr.aria-label]="'Jump to item ' + (i + 1)">
+                @if (p.youtubeId) {
+                <img [src]="'https://i.ytimg.com/vi/' + p.youtubeId + '/mqdefault.jpg'" [alt]="p.title" loading="lazy" />
+                <span class="thumb-play" aria-hidden="true">&#9654;</span>
+                } @else if (p.isVideo) {
+                <video [src]="p.filename + '#t=0.1'" preload="metadata" muted playsinline></video>
+                <span class="thumb-play" aria-hidden="true">&#9654;</span>
+                } @else {
+                <img [src]="p.filename" [alt]="p.title" loading="lazy" />
+                }
+            </button>
+            }
+        </div>
+        }
+    </div>
+</div>

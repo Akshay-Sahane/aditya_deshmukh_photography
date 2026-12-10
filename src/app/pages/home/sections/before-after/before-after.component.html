@@ -1,0 +1,42 @@
+<section class="grading" appScrollReveal>
+    <div class="grading__inner">
+        <div class="grading__header">
+            <span class="grading__eyebrow">Post-Production Craft</span>
+            <h2 class="grading__heading">Raw Frame to Final Grade</h2>
+            <p class="grading__sub">{{ activeSample().caption }}</p>
+
+            <div class="grading__tabs" role="tablist" aria-label="Color grading examples">
+                @for (s of samples; track s.id) {
+                <button type="button" role="tab" class="grading__tab"
+                    [class.active]="activeSample().id === s.id"
+                    [attr.aria-selected]="activeSample().id === s.id"
+                    (click)="selectSample(s)">
+                    {{ s.label }}
+                </button>
+                }
+            </div>
+        </div>
+
+        <div class="compare-frame" (pointerdown)="onPointerMove($event)" (pointermove)="onPointerMove($event)">
+            <!-- Final Graded (Full base) -->
+            <img [ngSrc]="activeSample().image" [alt]="activeSample().label + ' final grade'" fill
+                sizes="(max-width: 767px) 100vw, 75vw" class="compare-frame__after" />
+
+            <!-- Unedited Raw Tone (Clipped on left) -->
+            <div class="compare-frame__before-clip" [style.clip-path]="'inset(0 ' + (100 - splitPercent()) + '% 0 0)'">
+                <img [ngSrc]="activeSample().image" [alt]="activeSample().label + ' raw tone'" fill
+                    sizes="(max-width: 767px) 100vw, 75vw" class="compare-frame__before" />
+            </div>
+
+            <span class="compare-badge compare-badge--left">Raw Tone</span>
+            <span class="compare-badge compare-badge--right">Final Edit</span>
+
+            <div class="compare-divider" [style.left.%]="splitPercent()">
+                <span class="compare-handle" aria-hidden="true">&lsaquo;&rsaquo;</span>
+            </div>
+
+            <input type="range" min="5" max="95" [value]="splitPercent()" (input)="onSliderInput($event)"
+                class="compare-range" aria-label="Compare raw tone and final edit" />
+        </div>
+    </div>
+</section>

@@ -1,0 +1,38 @@
+<section class="services" appScrollReveal>
+    <div class="services__inner">
+        <header class="services__header">
+            <span class="services__eyebrow">How I Work</span>
+            <h2 class="services__heading">Photography Services</h2>
+        </header>
+
+        <div class="services__grid">
+            @for (pkg of packages; track pkg.id) {
+            <article class="service-card" [class.expanded]="expandedId() === pkg.id">
+                <div class="service-card__top">
+                    <h3 class="service-card__title">{{ pkg.title }}</h3>
+                    <span class="service-card__badge">{{ pkg.turnaround }}</span>
+                </div>
+                <p class="service-card__summary">{{ pkg.summary }}</p>
+
+                <button type="button" class="service-card__toggle" (click)="toggle(pkg.id)"
+                    [attr.aria-expanded]="expandedId() === pkg.id">
+                    {{ expandedId() === pkg.id ? 'Hide details' : 'What is included' }}
+                    <span aria-hidden="true">{{ expandedId() === pkg.id ? '−' : '+' }}</span>
+                </button>
+
+                @if (expandedId() === pkg.id) {
+                <ul class="service-card__list">
+                    @for (item of pkg.deliverables; track item) {
+                    <li>{{ item }}</li>
+                    }
+                </ul>
+                }
+
+                <a routerLink="/contact" [queryParams]="{ service: pkg.title }" class="service-card__cta">
+                    Inquire about this &rarr;
+                </a>
+            </article>
+            }
+        </div>
+    </div>
+</section>
