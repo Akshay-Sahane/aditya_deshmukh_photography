@@ -2,7 +2,7 @@ import { Component, OnInit, DestroyRef, inject, signal, computed, PLATFORM_ID } 
 import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
+import { SeoService, SITE_URL } from '../../core/services/seo.service';
 
 @Component({
     selector: 'app-contact',
@@ -15,8 +15,7 @@ export class ContactComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly destroyRef = inject(DestroyRef);
     private readonly platformId = inject(PLATFORM_ID);
-    private readonly title = inject(Title);
-    private readonly meta = inject(Meta);
+    private readonly seo = inject(SeoService);
 
     readonly shootTypes = [
         'Weddings & Celebrations',
@@ -51,17 +50,27 @@ export class ContactComponent implements OnInit {
     ];
 
     constructor() {
-        this.title.setTitle('Contact | Aditya Deshmukh Photography');
-        this.meta.updateTag({ name: 'description', content: 'Get in touch with Aditya to book a photography session, commission a print, or just say hello. Based in Pune, India.' });
-        this.meta.updateTag({ property: 'og:title', content: 'Contact Aditya Deshmukh Photography' });
-        this.meta.updateTag({ property: 'og:description', content: 'Book a session or inquire about prints. Based in Pune, India.' });
-        this.meta.updateTag({ property: 'og:type', content: 'website' });
-        this.meta.updateTag({ property: 'og:url', content: 'https://adityadeshmukhphotgraphy.netlify.app/contact' });
-        this.meta.updateTag({ property: 'og:image', content: 'https://adityadeshmukhphotgraphy.netlify.app/assets/images/photo-marriage.jpg' });
-        this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
-        this.meta.updateTag({ name: 'twitter:title', content: 'Contact Aditya Deshmukh Photography' });
-        this.meta.updateTag({ name: 'twitter:description', content: 'Book a photography session or inquire about prints.' });
-        this.meta.updateTag({ name: 'twitter:image', content: 'https://adityadeshmukhphotgraphy.netlify.app/assets/images/photo-marriage.jpg' });
+        this.seo.updatePageSeo({
+            title: 'Book a Photography Session | Contact Aditya Deshmukh Photography (Pune)',
+            description:
+                'Get in touch with Aditya Deshmukh Photography in Pune, Maharashtra to book a wedding, fashion, corporate, product, or film shoot via WhatsApp or email.',
+            keywords:
+                'book photographer Pune, wedding photographer inquiry Pune, hire fashion photographer India, Aditya Deshmukh Photography contact',
+            path: '/contact',
+            image: `${SITE_URL}/assets/images/photo-marriage.jpg`,
+            jsonLd: [
+                this.seo.buildBusinessSchema(),
+                {
+                    '@type': 'ContactPage',
+                    name: 'Contact Aditya Deshmukh Photography',
+                    url: `${SITE_URL}/contact`,
+                },
+                this.seo.buildBreadcrumbSchema([
+                    { name: 'Home', path: '/' },
+                    { name: 'Contact', path: '/contact' },
+                ]),
+            ],
+        });
     }
 
     ngOnInit(): void {

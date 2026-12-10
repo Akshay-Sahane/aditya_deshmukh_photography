@@ -1,5 +1,7 @@
 <main class="gallery-page">
 
+    <h1 class="sr-only">{{ pageHeading() }}</h1>
+
     <!-- Compact Filter Bar + Photo Count -->
     <div class="filter-area">
         <div class="filter-bar" role="group" aria-label="Gallery categories">
@@ -35,7 +37,7 @@
             @if (isVideo(img)) {
             @if (img.thumbnailUrl || img.youtubeId) {
             <img [src]="img.thumbnailUrl ?? ('https://i.ytimg.com/vi/' + img.youtubeId + '/hqdefault.jpg')"
-                [alt]="img.fileName" (load)="onImgLoad($event)" (error)="onImgError($event)" />
+                [alt]="formatAlt(img)" (load)="onImgLoad($event)" (error)="onImgError($event)" />
             } @else {
             <video [src]="img.url + '#t=0.1'" preload="metadata" muted playsinline
                 (loadedmetadata)="onVideoMetadata($event)" (error)="onVideoError($event)"></video>
@@ -46,7 +48,7 @@
                 </svg>
             </span>
             } @else {
-            <img [ngSrc]="img.thumbnailUrl ?? img.url" [alt]="img.fileName" fill
+            <img [ngSrc]="img.thumbnailUrl ?? img.url" [alt]="formatAlt(img)" fill
                 sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw"
                 [priority]="i === 0" (load)="onImgLoad($event)" (error)="onImgError($event)" />
             }

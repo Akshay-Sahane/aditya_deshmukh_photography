@@ -1,4 +1,14 @@
-import { Component, signal } from '@angular/core';
+import {
+    Component,
+    AfterViewInit,
+    OnDestroy,
+    ElementRef,
+    ViewChild,
+    signal,
+    inject,
+    PLATFORM_ID,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { ScrollRevealDirective } from '../../../../shared/directives/scroll-reveal.directive';
 
 interface Testimonial {
@@ -23,9 +33,113 @@ const TESTIMONIALS: Testimonial[] = [
     templateUrl: './testimonials.component.html',
     styleUrl: './testimonials.component.scss',
 })
-export class TestimonialsComponent {
+export class TestimonialsComponent implements AfterViewInit, OnDestroy {
+    private readonly platformId = inject(PLATFORM_ID);
+
+    @ViewChild('viewport') viewportEl?: ElementRef<HTMLDivElement>;
+
     readonly doubled = [...TESTIMONIALS, ...TESTIMONIALS];
-    isPaused = signal(false);
+    isDragging = signal(false);
+
+    private isTouching = false;
+    private manualPauseUntil = 0;
+    private rafId: number | null = null;
+    private lastTime = 0;
+    private dragStartX = 0;
+    private dragStartScrollLeft = 0;
+
+    ngAfterViewInit(): void {
+        if (!isPlatformBrowser(this.platformId)) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const tick = (now: number) => {
+            const el = this.viewportEl?.nativeElement;
+            if (el && this.lastTime > 0) {
+                const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+                const paused = this.isTouching || this.isDragging() || now < this.manualPauseUntil;
+                if (!paused) {
+                    el.scrollLeft += 68 * dt;
+                    this.wrapScroll(el);
+                }
+            }
+            this.lastTime = now;
+            this.rafId = requestAnimationFrame(tick);
+        };
+
+        this.rafId = requestAnimationFrame(tick);
+    }
+
+    ngOnDestroy(): void {
+        if (this.rafId !== null) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+        }
+    }
+
+    slide(direction: -1 | 1): void {
+        const el = this.viewportEl?.nativeElement;
+        if (!el) return;
+
+        const halfWidth = el.scrollWidth / 2;
+        if (direction === -1 && el.scrollLeft <= 10) {
+            el.scrollLeft += halfWidth;
+        } else if (direction === 1 && el.scrollLeft >= halfWidth - 10) {
+            el.scrollLeft -= halfWidth;
+        }
+
+        this.manualPauseUntil = performance.now() + 1200;
+        const step = Math.min(364, Math.max(280, el.clientWidth * 0.8));
+        el.scrollBy({ left: direction * step, behavior: 'smooth' });
+    }
+
+    setTouching(touching: boolean): void {
+        this.isTouching = touching;
+        if (!touching) {
+            this.manualPauseUntil = performance.now() + 800;
+        }
+    }
+
+    onPointerDown(event: PointerEvent): void {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        const el = this.viewportEl?.nativeElement;
+        if (!el) return;
+
+        this.isDragging.set(true);
+        this.dragStartX = event.clientX;
+        this.dragStartScrollLeft = el.scrollLeft;
+        el.setPointerCapture?.(event.pointerId);
+    }
+
+    onPointerMove(event: PointerEvent): void {
+        if (!this.isDragging()) return;
+        const el = this.viewportEl?.nativeElement;
+        if (!el) return;
+
+        el.scrollLeft = this.dragStartScrollLeft - (event.clientX - this.dragStartX);
+        this.wrapScroll(el);
+    }
+
+    onPointerUp(event: PointerEvent): void {
+        if (!this.isDragging()) return;
+        this.isDragging.set(false);
+        this.manualPauseUntil = performance.now() + 800;
+        this.viewportEl?.nativeElement.releasePointerCapture?.(event.pointerId);
+    }
+
+    onScroll(): void {
+        const el = this.viewportEl?.nativeElement;
+        if (el) this.wrapScroll(el);
+    }
+
+    private wrapScroll(el: HTMLDivElement): void {
+        const halfWidth = el.scrollWidth / 2;
+        if (halfWidth <= 0) return;
+        if (el.scrollLeft >= halfWidth) {
+            el.scrollLeft -= halfWidth;
+        } else if (el.scrollLeft <= 0 && (this.isDragging() || this.isTouching)) {
+            el.scrollLeft += halfWidth;
+        }
+    }
 
     getStars(rating: number): number[] {
         return Array.from({ length: rating }, (_, i) => i);

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://adityadeshmukhphotgraphy.netlify.app/sitemap.xml
+Sitemap: https://aditya-deshmukh-photography.netlify.app/sitemap.xml

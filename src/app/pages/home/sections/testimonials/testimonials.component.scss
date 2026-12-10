@@ -8,9 +8,44 @@
 
 // ── Header ────────────────────────────────────────────────────────────────────
 .testimonials__header {
-  text-align: center;
-  margin-bottom: 3.5rem;
+  max-width: 1280px;
+  margin: 0 auto 2.5rem;
   padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+
+  @include tablet {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    text-align: left;
+  }
+}
+
+.testimonials__nav {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.testimonials__nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(232, 224, 213, 0.35);
+  color: #f0ede8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+
+  &:hover {
+    background: rgba(232, 224, 213, 0.14);
+    border-color: #e8e0d5;
+    transform: scale(1.06);
+  }
 }
 
 .testimonials__eyebrow {
@@ -33,12 +68,20 @@
 
 // ── Marquee viewport ──────────────────────────────────────────────────────────
 .testimonials__viewport {
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   width: 100%;
+  scrollbar-width: none;
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
 
-  &:hover .testimonials__track,
-  &.paused .testimonials__track {
-    animation-play-state: paused;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.dragging {
+    cursor: grabbing;
+    user-select: none;
   }
 }
 
@@ -47,12 +90,7 @@
   display: flex;
   gap: 1.5rem;
   width: max-content;
-  animation: marquee-rtl 30s linear infinite;
-}
-
-@keyframes marquee-rtl {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+  padding: 0.25rem 0;
 }
 
 // ── Card ──────────────────────────────────────────────────────────────────────

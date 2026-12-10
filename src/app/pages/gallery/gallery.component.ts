@@ -5,10 +5,17 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, isPlatformBrowser, NgOptimizedImage } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
-import { Subscription } from 'rxjs';
+import { combineLatest, Subscription } from 'rxjs';
 import { GalleryApiService, GalleryImage, GALLERY_CATEGORIES, GalleryCategory, isVideoMedia } from '../../core/services/gallery-api.service';
 import { getYoutubeGalleryItems } from '../../core/config/youtube-videos';
+import {
+    GALLERY_CATEGORY_SEO,
+    SeoService,
+    SITE_URL,
+    formatMediaAlt,
+    getCategorySlug,
+    resolveCategoryFromParam,
+} from '../../core/services/seo.service';
 import { LightboxComponent } from '../../shared/lightbox/lightbox.component';
 
 @Component({
@@ -22,8 +29,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     private readonly api = inject(GalleryApiService);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
-    private readonly titleService = inject(Title);
-    private readonly metaService = inject(Meta);
+    private readonly seo = inject(SeoService);
     private readonly platformId = inject(PLATFORM_ID);
     private readonly destroyRef = inject(DestroyRef);
 
@@ -43,6 +49,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     readonly categories = GALLERY_CATEGORIES;
 
     activeCategory = signal<GalleryCategory>('Corporate');
+    pageHeading = computed(() => GALLERY_CATEGORY_SEO[this.activeCategory()].h1);
     images = signal<GalleryImage[]>([]);
     isLoading = signal(false);
     isInitialLoad = signal(true);
@@ -75,17 +82,32 @@ export class GalleryComponent implements OnInit, OnDestroy {
         return isVideoMedia(img.fileName, img.url, img.youtubeId);
     }
 
+    formatAlt(img: GalleryImage): string {
+        const prefix = GALLERY_CATEGORY_SEO[this.activeCategory()].altPrefix;
+        return formatMediaAlt(prefix, img.fileName);
+    }
+
     constructor() {
-        this.titleService.setTitle('Gallery | Aditya Deshmukh Photography');
-        this.metaService.updateTag({ name: 'description', content: 'Browse the full gallery — corporate, fashion, wedding, product, films and videos.' });
+        this.applySeo('Corporate', false);
     }
 
     ngOnInit(): void {
-        this.route.queryParams
+        combineLatest([this.route.data, this.route.params, this.route.queryParams])
             .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(params => {
-                const cat = params['category'] as GalleryCategory;
-                const validCat = this.categories.find(c => c === cat) ?? 'Corporate';
+            .subscribe(([data, params, queryParams]) => {
+                const rawParam = params['category'] as string | undefined;
+                const rawData = data['category'] as string | undefined;
+                const rawQuery = queryParams['category'] as string | undefined;
+
+                const validCat =
+                    resolveCategoryFromParam(rawParam) ??
+                    resolveCategoryFromParam(rawData) ??
+                    resolveCategoryFromParam(rawQuery) ??
+                    'Corporate';
+
+                const isCategorySpecific = !!(rawParam || rawData || rawQuery);
+                this.applySeo(validCat, isCategorySpecific);
+
                 if (!this.initialized || validCat !== this.activeCategory()) {
                     this.initialized = true;
                     this.loadCategory(validCat);
@@ -101,7 +123,41 @@ export class GalleryComponent implements OnInit, OnDestroy {
     setCategory(cat: GalleryCategory): void {
         if (cat === this.activeCategory()) return;
         this.loadCategory(cat);
-        this.router.navigate([], { queryParams: { category: cat }, replaceUrl: true });
+        this.applySeo(cat, true);
+        this.router.navigate(['/gallery', getCategorySlug(cat)]);
+    }
+
+    private applySeo(cat: GalleryCategory, isCategorySpecific: boolean): void {
+        const info = GALLERY_CATEGORY_SEO[cat];
+        const path = isCategorySpecific ? `/gallery/${info.slug}` : '/gallery';
+        const title = isCategorySpecific
+            ? info.title
+            : 'Photography & Film Gallery in Pune | Aditya Deshmukh Photography';
+        const description = isCategorySpecific
+            ? info.description
+            : 'Explore Aditya Deshmukh Photography galleries — weddings, fashion editorials, corporate events, commercial product shoots, film stills, and highlight videos in Pune & worldwide.';
+
+        const breadcrumbs = [{ name: 'Home', path: '/' }, { name: 'Gallery', path: '/gallery' }];
+        if (isCategorySpecific) {
+            breadcrumbs.push({ name: cat, path });
+        }
+
+        this.seo.updatePageSeo({
+            title,
+            description,
+            keywords: info.keywords,
+            path,
+            jsonLd: [
+                this.seo.buildBusinessSchema(),
+                {
+                    '@type': cat === 'Videos' ? 'CollectionPage' : 'ImageGallery',
+                    name: isCategorySpecific ? info.h1 : 'Aditya Deshmukh Photography Portfolio Gallery',
+                    description,
+                    url: `${SITE_URL}${path}`,
+                },
+                this.seo.buildBreadcrumbSchema(breadcrumbs),
+            ],
+        });
     }
 
     private loadCategory(cat: GalleryCategory): void {
@@ -135,6 +191,7 @@ export class GalleryComponent implements OnInit, OnDestroy {
     }
 
     private fetchPage(): void {
+        if (!isPlatformBrowser(this.platformId)) return;
         if (this.activeCategory() === 'Videos' || this.loadingPage || !this.hasNext) return;
         this.loadingPage = true;
         this.isLoading.set(true);

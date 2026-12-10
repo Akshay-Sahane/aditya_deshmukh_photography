@@ -82,18 +82,23 @@
   &--slider {
     display: flex;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
+    overflow-y: hidden;
     scrollbar-width: none;
-    padding-bottom: 0.25rem;
+    cursor: grab;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.25rem 0;
 
     &::-webkit-scrollbar {
       display: none;
     }
 
+    &.dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+
     .collection-card {
       flex: 0 0 78%;
-      scroll-snap-align: start;
 
       @include tablet {
         flex: 0 0 calc((100% - 1.25rem) / 2.3);

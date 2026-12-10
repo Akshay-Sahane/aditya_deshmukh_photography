@@ -24,11 +24,17 @@
             }
         </header>
 
-        <div #track class="collections__grid" [class.collections__grid--slider]="isSlider()">
-            @for (item of collections(); track item.category) {
-            <a class="collection-card" routerLink="/gallery" [queryParams]="{ category: item.category }">
+        <div #track class="collections__grid" [class.collections__grid--slider]="isSlider()"
+            [class.dragging]="isDragging()"
+            (touchstart)="setTouching(true)" (touchend)="setTouching(false)" (touchcancel)="setTouching(false)"
+            (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+            (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)"
+            (scroll)="onScroll()">
+            @for (item of displayCollections(); track $index) {
+            <a class="collection-card" [routerLink]="['/gallery', item.slug]"
+                draggable="false" (click)="onCardClick($event)">
                 <div class="collection-card__media">
-                    <img [src]="item.coverUrl" [alt]="item.category" loading="lazy" />
+                    <img [src]="item.coverUrl" [alt]="item.category + ' photography portfolio by Aditya Deshmukh'" loading="lazy" draggable="false" />
                     <div class="collection-card__scrim"></div>
                     <span class="vf vf--tl" aria-hidden="true"></span>
                     <span class="vf vf--tr" aria-hidden="true"></span>

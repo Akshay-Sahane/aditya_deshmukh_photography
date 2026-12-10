@@ -2,7 +2,8 @@ import { Component, inject, signal, computed, HostListener, PLATFORM_ID } from '
 import { isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { GALLERY_CATEGORIES } from '../../core/services/gallery-api.service';
+import { GALLERY_CATEGORIES, GalleryCategory } from '../../core/services/gallery-api.service';
+import { getCategorySlug } from '../../core/services/seo.service';
 
 @Component({
     selector: 'app-header',
@@ -95,14 +96,14 @@ export class HeaderComponent {
         this.mobileGalleryOpen.set(false);
     }
 
-    navigateGallery(category: string): void {
+    navigateGallery(category: GalleryCategory): void {
         this.galleryDropdownOpen.set(false);
-        this.router.navigate(['/gallery'], { queryParams: { category } });
+        this.router.navigate(['/gallery', getCategorySlug(category)]);
     }
 
-    navigateGalleryMobile(category: string): void {
+    navigateGalleryMobile(category: GalleryCategory): void {
         this.closeMenu();
-        this.router.navigate(['/gallery'], { queryParams: { category } });
+        this.router.navigate(['/gallery', getCategorySlug(category)]);
     }
 
     scrollToAbout(): void {

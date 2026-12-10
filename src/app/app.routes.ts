@@ -1,5 +1,8 @@
 import { Routes } from '@angular/router';
 
+const loadGalleryComponent = () =>
+    import('./pages/gallery/gallery.component').then((m) => m.GalleryComponent);
+
 export const routes: Routes = [
     {
         path: '',
@@ -8,8 +11,41 @@ export const routes: Routes = [
     },
     {
         path: 'gallery',
-        loadComponent: () =>
-            import('./pages/gallery/gallery.component').then((m) => m.GalleryComponent),
+        loadComponent: loadGalleryComponent,
+    },
+    {
+        path: 'gallery/corporate',
+        data: { category: 'Corporate' },
+        loadComponent: loadGalleryComponent,
+    },
+    {
+        path: 'gallery/fashion',
+        data: { category: 'Fashion' },
+        loadComponent: loadGalleryComponent,
+    },
+    {
+        path: 'gallery/wedding',
+        data: { category: 'Wedding' },
+        loadComponent: loadGalleryComponent,
+    },
+    {
+        path: 'gallery/product',
+        data: { category: 'Product' },
+        loadComponent: loadGalleryComponent,
+    },
+    {
+        path: 'gallery/films',
+        data: { category: 'Films' },
+        loadComponent: loadGalleryComponent,
+    },
+    {
+        path: 'gallery/videos',
+        data: { category: 'Videos' },
+        loadComponent: loadGalleryComponent,
+    },
+    {
+        path: 'gallery/:category',
+        loadComponent: loadGalleryComponent,
     },
     {
         path: 'contact',

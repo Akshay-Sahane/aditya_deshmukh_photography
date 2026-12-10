@@ -1,14 +1,13 @@
 import { Component, OnInit, OnDestroy, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Title, Meta } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { CarouselComponent, CarouselSlide } from '../../shared/carousel/carousel.component';
 import { AboutMeComponent } from './sections/about-me/about-me.component';
 import { FeaturedCollectionsComponent } from './sections/featured-collections/featured-collections.component';
-import { BeforeAfterComponent } from './sections/before-after/before-after.component';
 import { ServicesComponent } from './sections/services/services.component';
 import { TestimonialsComponent } from './sections/testimonials/testimonials.component';
 import { GalleryApiService } from '../../core/services/gallery-api.service';
+import { SeoService, SITE_NAME, SITE_URL, formatMediaAlt } from '../../core/services/seo.service';
 
 @Component({
     selector: 'app-home',
@@ -17,7 +16,6 @@ import { GalleryApiService } from '../../core/services/gallery-api.service';
         CarouselComponent,
         AboutMeComponent,
         FeaturedCollectionsComponent,
-        BeforeAfterComponent,
         ServicesComponent,
         TestimonialsComponent,
     ],
@@ -27,8 +25,7 @@ import { GalleryApiService } from '../../core/services/gallery-api.service';
 export class HomeComponent implements OnInit, OnDestroy {
     private readonly galleryApi = inject(GalleryApiService);
     private readonly platformId = inject(PLATFORM_ID);
-    private readonly title = inject(Title);
-    private readonly meta = inject(Meta);
+    private readonly seo = inject(SeoService);
 
     slides = signal<CarouselSlide[]>([]);
     isLoadingSlides = signal(true);
@@ -38,17 +35,23 @@ export class HomeComponent implements OnInit, OnDestroy {
     private readonly onMediaChange = (e: MediaQueryListEvent) => this.loadSlides(e.matches);
 
     constructor() {
-        this.title.setTitle('Aditya Deshmukh Photography | Portfolio');
-        this.meta.updateTag({ name: 'description', content: 'Aditya Deshmukh Photography — professional portfolio showcasing landscapes, portraits, nature, and events.' });
-        this.meta.updateTag({ property: 'og:title', content: 'Aditya Deshmukh Photography | Portfolio' });
-        this.meta.updateTag({ property: 'og:description', content: 'Aditya Deshmukh Photography — professional portfolio showcasing landscapes, portraits, nature, and events.' });
-        this.meta.updateTag({ property: 'og:type', content: 'website' });
-        this.meta.updateTag({ property: 'og:url', content: 'https://adityadeshmukhphotgraphy.netlify.app' });
-        this.meta.updateTag({ property: 'og:image', content: 'https://adityadeshmukhphotgraphy.netlify.app/assets/images/golden-hour.jpg' });
-        this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
-        this.meta.updateTag({ name: 'twitter:title', content: 'Aditya Deshmukh Photography | Portfolio' });
-        this.meta.updateTag({ name: 'twitter:description', content: 'Professional photography portfolio — landscapes, portraits, nature, and events.' });
-        this.meta.updateTag({ name: 'twitter:image', content: 'https://adityadeshmukhphotgraphy.netlify.app/assets/images/golden-hour.jpg' });
+        this.seo.updatePageSeo({
+            title: 'Aditya Deshmukh Photography | Wedding, Fashion & Commercial Photographer in Pune',
+            description:
+                'Aditya Deshmukh Photography — professional photographer in Pune, Maharashtra serving India & worldwide for candid weddings, fashion editorials, corporate events, product shoots, and films.',
+            keywords:
+                'Aditya Deshmukh Photography, photographer in Pune, wedding photographer Pune, fashion photographer India, corporate photography, commercial product photographer, cinematography',
+            path: '/',
+            jsonLd: [
+                this.seo.buildBusinessSchema(),
+                {
+                    '@type': 'WebSite',
+                    '@id': `${SITE_URL}/#website`,
+                    name: SITE_NAME,
+                    url: `${SITE_URL}/`,
+                },
+            ],
+        });
     }
 
     ngOnInit(): void {
@@ -73,7 +76,12 @@ export class HomeComponent implements OnInit, OnDestroy {
                 this.slides.set(
                     images.map(img => ({
                         image: img.url,
-                        title: img.fileName,
+                        title: formatMediaAlt(
+                            img.eventType === 'HomePage' || img.eventType === 'HomePageMobile'
+                                ? 'Photography portfolio highlight by Aditya Deshmukh in Pune'
+                                : `${img.eventType} photography by Aditya Deshmukh`,
+                            img.fileName
+                        ),
                         subtitle: img.eventType,
                     }))
                 );
